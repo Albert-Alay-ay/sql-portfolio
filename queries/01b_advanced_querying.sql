@@ -39,3 +39,17 @@ where (
 	where t2.months = t1.months 
 	and (t2.month_total > t1.month_total or (t2.month_total = t1.month_total and t2.cx_name = t1.cx_name))
 ) < 4;
+
+
+-------------------------------------------------------------------------------------
+
+
+with products_in_orders as (
+	select distinct product_id 
+	from stg_order_items soi
+)select sp.product_name, sc.category_name, sp.brand 
+from stg_products sp
+join stg_categories sc on sc.category_id = sp.category_id
+where sp.product_id not in (
+	select product_id from products_in_orders
+)
