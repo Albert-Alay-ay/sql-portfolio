@@ -53,3 +53,16 @@ join stg_categories sc on sc.category_id = sp.category_id
 where sp.product_id not in (
 	select product_id from products_in_orders
 )
+
+--------------------------------------------------------------------------------------
+
+
+
+with OrdersPerCX as (select concat(concat(sc.first_name, ' '),  sc.last_name) as cxname, MIN(so.order_date) as first_order_date, 
+MAX(so.order_date) as last_order_date,  count(*) as total_orders
+from stg_customers sc 
+join stg_orders so on sc.customer_id = so.customer_id 
+group by sc.customer_id) 
+select cxname, total_orders, age(last_order_date, first_order_date) as cx_patronage
+from OrdersPerCX  where total_orders > 3
+order by total_orders desc;
