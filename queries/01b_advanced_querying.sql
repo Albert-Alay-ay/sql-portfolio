@@ -77,3 +77,17 @@ from stg_orders so
 order by so.customer_id) select clo.customer_id, clo.order_id, clo.order_date, clo.total_amount  from CxLatestOrders clo
 where rn = 1
 order by clo.customer_id, clo.order_date desc;
+
+
+___________________________________________________________________________________
+
+
+with products_total as (select c.category_name, p.product_name, sum(oi.line_total) as total_revenue
+FROM stg_order_items oi
+JOIN stg_products   p ON oi.product_id = p.product_id
+JOIN stg_categories c ON p.category_id = c.category_id
+group by c.category_name, p.product_id 
+order by c.category_name, p.product_name asc) select pt.category_name, pt.product_name, pt.total_revenue, 
+RANK() OVER(partition by pt.category_name  order by PT.TOTAL_REVENUE desc) as RANKING
+from products_total as pt
+order by pt.category_name, pt.total_revenue desc;
