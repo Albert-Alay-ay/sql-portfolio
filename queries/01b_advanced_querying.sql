@@ -66,3 +66,14 @@ group by sc.customer_id)
 select cxname, total_orders, age(last_order_date, first_order_date) as cx_patronage
 from OrdersPerCX  where total_orders > 3
 order by total_orders desc;
+
+
+
+___________________________________________________________________________________
+
+
+with CxLatestOrders as (select ROW_NUMBER() OVER (PARTITION BY so.customer_id ORDER BY so.order_date DESC) AS rn, so.customer_id, so.order_id, so.order_date, so.total_amount
+from stg_orders so
+order by so.customer_id) select clo.customer_id, clo.order_id, clo.order_date, clo.total_amount  from CxLatestOrders clo
+where rn = 1
+order by clo.customer_id, clo.order_date desc;
