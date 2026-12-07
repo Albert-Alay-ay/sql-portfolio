@@ -91,3 +91,20 @@ order by c.category_name, p.product_name asc) select pt.category_name, pt.produc
 RANK() OVER(partition by pt.category_name  order by PT.TOTAL_REVENUE desc) as RANKING
 from products_total as pt
 order by pt.category_name, pt.total_revenue desc;
+
+
+______________________________________________________________________________________
+
+
+with monthly_rev as (select
+EXTRACT(YEAR  FROM so.order_date) AS year,
+EXTRACT(MONTH FROM so.order_date) AS month,
+SUM(so.total_amount) as REVENUE
+FROM stg_orders so
+WHERE 
+EXTRACT(YEAR FROM so.order_date) IN (2023, 2024)
+AND so.order_status != 'Cancelled'
+group by year, month) select 
+mr.year, mr.month, mr.revenue, mr.revenue - LAG(mr.revenue) over (order by mr.year, mr.month) as monthly_change, 
+ROUND( ((mr.revenue - LAG(mr.revenue) over (order by mr.year, mr.month)) / LAG(mr.revenue) over (order by mr.year, mr.month)) * 100, 2) as change_percentage
+from monthly_rev as mr;
