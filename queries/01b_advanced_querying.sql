@@ -108,3 +108,24 @@ group by year, month) select
 mr.year, mr.month, mr.revenue, mr.revenue - LAG(mr.revenue) over (order by mr.year, mr.month) as monthly_change, 
 ROUND( ((mr.revenue - LAG(mr.revenue) over (order by mr.year, mr.month)) / LAG(mr.revenue) over (order by mr.year, mr.month)) * 100, 2) as change_percentage
 from monthly_rev as mr;
+
+
+
+________________________________________________________________________________________
+
+
+
+with daily_sales as (select
+cast (so.order_date as DATE) as cal_day,
+SUM(so.total_amount) as daily_rev
+FROM stg_orders so
+WHERE 
+EXTRACT(YEAR FROM so.order_date) = '2024'
+AND so.order_status != 'Cancelled'
+group by cast (so.order_date as DATE)
+order by cast (so.order_date as DATE) asc) 
+select ds.cal_day, ds.daily_rev,
+sum(ds.daily_rev) over (ORDER BY ds.cal_day
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+) AS running_total
+from daily_sales as ds;
