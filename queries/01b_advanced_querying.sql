@@ -129,3 +129,8 @@ sum(ds.daily_rev) over (ORDER BY ds.cal_day
     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 ) AS running_total
 from daily_sales as ds;
+
+
+___________________________________________________________________________________
+
+select so.*, count(*) over(partition by customer_id) as customers_total_orders from stg_orders so
