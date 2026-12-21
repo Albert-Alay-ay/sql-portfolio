@@ -85,3 +85,46 @@ join stg_payments sp  on sp.order_id  = so.order_id
 where so.total_amount != sp.amount
 )select order_id, order_total_amount, payment_amount, pda as discrepancy from opd order by pda desc;
 
+
+
+-- 04 DELETE INVALID REVIEWS
+
+
+
+select * from stg_reviews sr  
+where rating > 5 or rating = 0  or rating is null;
+
+ 
+delete FROM stg_reviews
+WHERE rating IS NULL OR rating < 1 OR rating > 5;
+
+-- 05 PRODUCTS WITH NO INVENTORY RECORD 
+
+
+select * from stg_products sp  
+where sp.product_id  not in (select distinct si.product_id  from stg_inventory si );
+
+select count(sp.product_id ) from stg_products sp  
+where sp.product_id  not in (select distinct si.product_id  from stg_inventory si );
+
+select sp.product_name, sc.category_name  from stg_products sp
+join stg_categories sc  on sc.category_id  = sp.category_id 
+where sp.product_id  not in (select distinct si.product_id  from stg_inventory si );
+
+INSERT INTO stg_inventory (
+    inventory_id, product_id, warehouse_code,
+    quantity_on_hand, quantity_reserved, quantity_available,
+    reorder_point, reorder_quantity, last_restocked_at, updated_at
+)
+SELECT
+    'INV-' || p.product_id,
+    p.product_id,
+    'WH-DEFAULT',
+    0, 0, 0,
+    10, 50,
+    NULL,
+    CURRENT_TIMESTAMP
+FROM stg_products p
+WHERE NOT EXISTS (
+    SELECT 1 FROM stg_inventory i WHERE i.product_id = p.product_id
+);
