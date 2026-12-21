@@ -63,3 +63,25 @@ where order_id in (
 )
 
 
+-- 03 DISCREPANCIES IN ORDER TOTAL AND PAYMENT
+
+select sc.customer_id, so.order_date, so.subtotal_amount as order_subtotal, 
+so.tax_amount as order_tax, so.shipping_amount as order_shipment_amount,
+so.total_amount as order_total_amount, sp.amount as payment_amount, sp.payment_status, sp.payment_date
+from stg_orders so 
+join stg_customers sc on sc.customer_id  = so.customer_id 
+join stg_payments sp  on sp.order_id  = so.order_id 
+where so.total_amount != sp.amount;
+
+select count(*)
+from stg_orders so 
+join stg_payments sp  on sp.order_id  = so.order_id 
+where so.total_amount != sp.amount;
+
+with opd as (
+	select so.order_id, so.subtotal_amount as order_subtotal, so.total_amount as order_total_amount, sp.amount as payment_amount, ABS(so.total_amount -sp.amount) as pda -- payment_discrepancy_amount
+from stg_orders so 
+join stg_payments sp  on sp.order_id  = so.order_id 
+where so.total_amount != sp.amount
+)select order_id, order_total_amount, payment_amount, pda as discrepancy from opd order by pda desc;
+
