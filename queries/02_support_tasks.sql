@@ -128,3 +128,6 @@ FROM stg_products p
 WHERE NOT EXISTS (
     SELECT 1 FROM stg_inventory i WHERE i.product_id = p.product_id
 );
+
+----------------------------------------------------------------------
+
