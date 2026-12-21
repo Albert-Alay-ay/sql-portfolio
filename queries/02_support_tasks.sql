@@ -35,7 +35,7 @@ from stg_customers where customer_id in
 where dd.dup > 1 and dd.rank > 1);
 
 
--- 02 invalid order status WIP
+-- 02 invalid order status
 
 
 select distinct order_status from stg_orders so;
@@ -49,4 +49,17 @@ where order_status not in ( 'Delivered', 'Shipped', 'Processing',
 'Refunded' 
 )
 group by so.order_status;
+
+update stg_orders set order_status = CASE 
+WHEN LOWER(order_status) IN ('deliver', 'delivered' --ETC) THEN 'Delivered'
+WHEN LOWER(order_status) IN ('ship', 'shipped' --ETC) THEN 'Shipped'
+WHEN LOWER(order_status) IN ('in process', 'processing', 'process' --ETC) THEN 'Processing'
+WHEN LOWER(order_status) IN ('cancel', 'cancelled' --ETC) THEN 'Cancelled'
+WHEN LOWER(order_status) IN ('pending' --ETC) THEN 'Pending'
+WHEN LOWER(order_status) IN ('refund', 'refunded' --ETC) THEN 'Refunded'
+ELSE 'Cancelled' END AS order_status
+where order_id in (
+    select order_id from stg_orders so where order_status not in ( 'Delivered', 'Shipped', 'Processing', 'Cancelled', 'Pending', 'Refunded');
+)
+
 
